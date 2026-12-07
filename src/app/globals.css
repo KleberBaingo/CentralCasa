@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* Paleta inspirada no print: creme, terracota, verde-musgo e marrom café. */
+@theme {
+  --color-paper: #f7f1e5;
+  --color-card: #efe6d3;
+  --color-card-strong: #e7dcc5;
+  --color-line: #dfd2b8;
+  --color-ink: #3a2e24;
+  --color-ink-soft: #7a6a58;
+  --color-terracotta: #c8843a;
+  --color-terracotta-deep: #a65d2a;
+  --color-forest: #3f5234;
+  --color-forest-soft: #5b7049;
+  --color-danger: #b44a3a;
+  --color-frame: #a8471f;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Rótulos pequenos em caixa alta, como "SUA CENTRAL" e "ATRASADAS" */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}

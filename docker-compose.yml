@@ -1,0 +1,16 @@
+# Postgres só para desenvolvimento local. Em produção o banco é o Neon.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: central
+      POSTGRES_PASSWORD: central
+      POSTGRES_DB: central
+    ports:
+      - "5432:5432"
+    volumes:
+      - central-db:/var/lib/postgresql/data
+
+volumes:
+  central-db:

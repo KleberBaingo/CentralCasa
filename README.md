@@ -100,7 +100,7 @@ Quando o app estiver em uso de verdade, passaremos a usar migrações (`db:gener
 
 - [x] **Fase 1 — Fundação:** login, banco, layout, tema, PWA, Início com resumo
 - [x] **Fase 2 — Tarefas:** semana por dia/período, arrastar e soltar, checklist, projetos, repetição
-- [ ] **Fase 3 — Agenda:** calendário mensal/semanal juntando eventos, prazos e posts
+- [x] **Fase 3 — Agenda:** mês e semana com horários, compromissos repetidos, prazos das tarefas, mini calendário no Início
 - [ ] **Fase 4 — Hábitos:** check diário, contagem e sequência
 - [ ] **Fase 5 — Conteúdo:** kanban por etapa, plataformas, calendário editorial
 - [ ] **Fase 6 — Extras:** notificações, Google Calendar, Financeiro, Segundo cérebro

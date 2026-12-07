@@ -1,19 +1,22 @@
 import Link from "next/link";
-import { and, asc, count, eq, gte, lt, ne, inArray } from "drizzle-orm";
+import { and, count, eq, lt, ne, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { contentItems, events, habits, tasks } from "@/db/schema";
+import { contentItems, habits, tasks } from "@/db/schema";
+import { MiniCalendar } from "@/features/agenda/mini-calendar";
+import { getAgenda } from "@/features/agenda/queries";
+import { monthNav } from "@/lib/calendar-nav";
 import { requireUser } from "@/lib/session";
-import { greeting, longDate, todayISO, todayRange } from "@/lib/dates";
+import { greeting, longDate, todayISO } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await requireUser();
   const today = todayISO();
-  const { start, end } = todayRange();
+  const cal = monthNav("/agenda", undefined, today, "mes");
   const weekday = new Date(`${today}T12:00:00`).getDay();
 
-  const [[todayCount], [overdueCount], [doneToday], activeHabits, todayEvents, [contentInProgress]] =
+  const [[todayCount], [overdueCount], [doneToday], activeHabits, agenda, [contentInProgress]] =
     await Promise.all([
       db
         .select({ n: count() })
@@ -31,11 +34,7 @@ export default async function HomePage() {
         .select({ id: habits.id, days: habits.daysOfWeek })
         .from(habits)
         .where(and(eq(habits.userId, user.id), eq(habits.archived, false))),
-      db
-        .select({ id: events.id, title: events.title, startsAt: events.startsAt, allDay: events.allDay })
-        .from(events)
-        .where(and(eq(events.userId, user.id), gte(events.startsAt, start), lt(events.startsAt, end)))
-        .orderBy(asc(events.startsAt)),
+      getAgenda(user.id, cal.days[0], cal.days[cal.days.length - 1]),
       db
         .select({ n: count() })
         .from(contentItems)
@@ -47,6 +46,7 @@ export default async function HomePage() {
         ),
     ]);
 
+  const todayEvents = agenda.occurrences.filter((o) => o.date === today);
   const habitsToday = activeHabits.filter((h) => h.days.includes(weekday)).length;
   const firstName = user.name.split(" ")[0];
 
@@ -66,7 +66,7 @@ export default async function HomePage() {
           {[
             ["Tarefa", "/tarefas?nova=1"],
             ["Hábito", "/habitos"],
-            ["Compromisso", "/agenda"],
+            ["Compromisso", "/agenda?novo=1"],
             ["Ideia de conteúdo", "/conteudo"],
           ].map(([label, href]) => (
             <Link
@@ -81,35 +81,20 @@ export default async function HomePage() {
       </section>
 
       {/* Cards de resumo */}
-      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <section className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
         <SummaryCard href="/tarefas" title="Tarefas">
           <Stat value={overdueCount.n} label="Atrasadas" tone="danger" />
           <Stat value={todayCount.n} label="Hoje" />
           <Stat value={doneToday.n} label="Feitas hoje" />
         </SummaryCard>
 
-        <SummaryCard href="/agenda" title="Agenda de hoje">
-          {todayEvents.length === 0 ? (
-            <p className="text-sm text-ink-soft">Nenhum compromisso hoje.</p>
-          ) : (
-            <ul className="w-full space-y-2 text-sm">
-              {todayEvents.slice(0, 4).map((e) => (
-                <li key={e.id} className="flex gap-3">
-                  <span className="label w-12 shrink-0 pt-0.5">
-                    {e.allDay
-                      ? "dia"
-                      : new Intl.DateTimeFormat("pt-BR", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          timeZone: process.env.APP_TIMEZONE ?? "America/Sao_Paulo",
-                        }).format(e.startsAt)}
-                  </span>
-                  <span>{e.title}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SummaryCard>
+        <MiniCalendar
+          days={cal.days}
+          month={cal.month}
+          today={today}
+          occurrences={agenda.occurrences}
+          deadlines={agenda.deadlines}
+        />
 
         <SummaryCard href="/conteudo" title="Conteúdo" dark>
           <Stat value={contentInProgress.n} label="Em produção" light />

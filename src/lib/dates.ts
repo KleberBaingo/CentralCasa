@@ -23,20 +23,3 @@ export function longDate(timeZone = APP_TIMEZONE): string {
     timeZone,
   }).format(new Date());
 }
-
-/** Início e fim do dia de hoje (no fuso do app) como instantes UTC — útil para filtrar eventos. */
-export function todayRange(timeZone = APP_TIMEZONE): { start: Date; end: Date } {
-  const iso = todayISO(timeZone);
-  const offset = tzOffsetMinutes(timeZone);
-  const start = new Date(`${iso}T00:00:00Z`);
-  start.setUTCMinutes(start.getUTCMinutes() - offset);
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-  return { start, end };
-}
-
-function tzOffsetMinutes(timeZone: string): number {
-  const now = new Date();
-  const local = new Date(now.toLocaleString("en-US", { timeZone }));
-  const utc = new Date(now.toLocaleString("en-US", { timeZone: "UTC" }));
-  return Math.round((local.getTime() - utc.getTime()) / 60000);
-}

@@ -175,12 +175,13 @@ export function TasksView(props: Props) {
           )}
           <button
             onClick={() => setDialog({ mode: "create", date: defaultDate, period: "any" })}
-            className="flex items-center gap-2 rounded-full border border-dashed border-terracotta/60 py-1.5 pl-1.5 pr-4 text-[13px] hover:bg-card"
+            aria-label="Nova tarefa"
+            className="flex items-center gap-2 rounded-full border border-dashed border-terracotta/60 py-1.5 pl-1.5 pr-1.5 text-[13px] hover:bg-card sm:pr-4"
           >
             <span className="grid size-6 place-items-center rounded-full bg-card-strong">
               <Plus className="size-3.5" />
             </span>
-            Nova tarefa
+            <span className="max-sm:hidden">Nova tarefa</span>
           </button>
         </div>
       </div>

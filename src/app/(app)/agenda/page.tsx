@@ -20,7 +20,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       ? { view: "semana" as const, ...weekNav("/agenda", params.semana, today) }
       : { view: "mes" as const, ...monthNav("/agenda", params.mes, today, "mes") };
 
-  const { occurrences, deadlines } = await getAgenda(user.id, nav.days[0], nav.days[nav.days.length - 1]);
+  const { occurrences, deadlines, posts } = await getAgenda(user.id, nav.days[0], nav.days[nav.days.length - 1]);
 
   return (
     <>
@@ -31,6 +31,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
         nowMin={utcToZoned(new Date(), APP_TIMEZONE).minutes}
         occurrences={occurrences}
         deadlines={deadlines}
+        posts={posts}
         openNew={params.novo === "1"}
         {...nav}
       />

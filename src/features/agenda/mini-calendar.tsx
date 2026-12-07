@@ -3,7 +3,8 @@ import clsx from "clsx";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ArrowUpRight } from "lucide-react";
-import type { Deadline, EventOccurrence } from "./types";
+import type { ContentDTO } from "@/features/content/types";
+import { POST_COLOR, type Deadline, type EventOccurrence } from "./types";
 
 /** Calendário compacto do mês para o Início (bolinhas: agenda e prazos). */
 export function MiniCalendar({
@@ -12,13 +13,17 @@ export function MiniCalendar({
   today,
   occurrences,
   deadlines,
+  posts,
 }: {
   days: string[];
   month: string;
   today: string;
   occurrences: EventOccurrence[];
   deadlines: Deadline[];
+  posts: ContentDTO[];
 }) {
+  const postDays = new Set(posts.map((p) => p.scheduledDate));
+  const todayPosts = posts.filter((p) => p.scheduledDate === today);
   const evDays = new Map<string, number>();
   occurrences.forEach((o) => evDays.set(o.date, (evDays.get(o.date) ?? 0) + 1));
   const dlDays = new Map<string, number>();
@@ -56,7 +61,7 @@ export function MiniCalendar({
               <span
                 className={clsx(
                   "grid size-7 place-items-center rounded-full font-mono text-[11px]",
-                  isToday ? "bg-terracotta font-bold text-paper" : inMonth && (ev || dl) ? "bg-paper ring-1 ring-line" : "",
+                  isToday ? "bg-terracotta font-bold text-paper" : inMonth && (ev || dl || postDays.has(day)) ? "bg-paper ring-1 ring-line" : "",
                 )}
               >
                 {format(parseISO(day), "d")}
@@ -64,6 +69,7 @@ export function MiniCalendar({
               <span className="flex h-1 gap-0.5">
                 {ev > 0 && <span className="size-1 rounded-full bg-[#5b58c4]" />}
                 {dl > 0 && <span className="size-1 rounded-full bg-terracotta" />}
+                {postDays.has(day) && <span className="size-1 rounded-full" style={{ background: POST_COLOR }} />}
               </span>
             </Link>
           );
@@ -77,6 +83,9 @@ export function MiniCalendar({
         <span className="flex items-center gap-1">
           <span className="size-1.5 rounded-full bg-terracotta" /> prazos
         </span>
+        <span className="flex items-center gap-1">
+          <span className="size-1.5 rounded-full" style={{ background: POST_COLOR }} /> posts
+        </span>
       </div>
 
       <div className="mt-4 border-t border-line pt-3">
@@ -86,6 +95,7 @@ export function MiniCalendar({
             <span className="text-ink-soft">
               · {todayEvents.length} {todayEvents.length === 1 ? "compromisso" : "compromissos"} · {todayDeadlines.length}{" "}
               {todayDeadlines.length === 1 ? "prazo" : "prazos"}
+              {todayPosts.length > 0 && ` · ${todayPosts.length} ${todayPosts.length === 1 ? "post" : "posts"}`}
             </span>
           </span>
           <ArrowUpRight className="size-4 text-ink-soft" />

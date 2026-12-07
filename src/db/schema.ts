@@ -209,6 +209,10 @@ export const contentItems = pgTable(
     /** Nota de 0 a 10 para priorizar ideias. */
     score: integer("score"),
     position: integer("position").notNull().default(0),
+    /** Link do post publicado (ou referência). */
+    link: text("link"),
+    /** URL de uma imagem de capa / prévia. */
+    coverUrl: text("cover_url"),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

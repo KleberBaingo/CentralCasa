@@ -102,5 +102,5 @@ Quando o app estiver em uso de verdade, passaremos a usar migrações (`db:gener
 - [x] **Fase 2 — Tarefas:** semana por dia/período, arrastar e soltar, checklist, projetos, repetição
 - [x] **Fase 3 — Agenda:** mês e semana com horários, compromissos repetidos, prazos das tarefas, mini calendário no Início
 - [x] **Fase 4 — Hábitos:** check diário, contagem, sequência e recorde, visão do mês
-- [ ] **Fase 5 — Conteúdo:** kanban por etapa, plataformas, calendário editorial
+- [x] **Fase 5 — Conteúdo:** kanban por etapa, plataformas, calendário editorial, resumo, posts na Agenda
 - [ ] **Fase 6 — Extras:** notificações, Google Calendar, Financeiro, Segundo cérebro

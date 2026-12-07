@@ -3,7 +3,9 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { CheckCircle2, Circle, MapPin, Repeat } from "lucide-react";
-import type { Deadline, EventOccurrence, EventSeries } from "./types";
+import { PlatformChip } from "@/features/content/content-card";
+import type { ContentDTO } from "@/features/content/types";
+import { POST_COLOR, type Deadline, type EventOccurrence, type EventSeries } from "./types";
 
 const PERIOD_LABEL = { any: "qualquer hora", morning: "manhã", afternoon: "tarde", night: "noite" } as const;
 
@@ -11,15 +13,17 @@ const PERIOD_LABEL = { any: "qualquer hora", morning: "manhã", afternoon: "tard
 export function DayList({
   occurrences,
   deadlines,
+  posts = [],
   onOpen,
   empty = "Nada marcado.",
 }: {
   occurrences: EventOccurrence[];
   deadlines: Deadline[];
+  posts?: ContentDTO[];
   onOpen: (s: EventSeries) => void;
   empty?: string;
 }) {
-  if (!occurrences.length && !deadlines.length) return <p className="py-2 text-sm text-ink-soft">{empty}</p>;
+  if (!occurrences.length && !deadlines.length && !posts.length) return <p className="py-2 text-sm text-ink-soft">{empty}</p>;
   return (
     <ul className="space-y-2">
       {occurrences.map((o) => (
@@ -50,6 +54,19 @@ export function DayList({
               )}
             </span>
           </button>
+        </li>
+      ))}
+      {posts.map((p) => (
+        <li key={p.id}>
+          <Link
+            href={`/conteudo?view=calendario&mes=${p.scheduledDate!.slice(0, 7)}`}
+            className="flex items-center gap-3 rounded-xl border px-3 py-2.5 text-[13px] hover:bg-card"
+            style={{ borderColor: `${POST_COLOR}88`, background: `${POST_COLOR}10` }}
+          >
+            <span className="w-12 shrink-0 font-mono text-[11px] text-ink-soft">{p.scheduledTime}</span>
+            <span className={clsx("min-w-0 flex-1 truncate", p.stage === "published" && "text-ink-soft line-through")}>{p.title}</span>
+            <PlatformChip platform={p.platform} />
+          </Link>
         </li>
       ))}
       {deadlines.map((d) => (

@@ -50,3 +50,6 @@ export type Deadline = {
 };
 
 export const isEventRepeat = (v: unknown): v is EventRepeat => EVENT_REPEATS.some((r) => r.id === v);
+
+/** Cor das bolinhas/itens de posts agendados (módulo Conteúdo). */
+export const POST_COLOR = "#d9a037";

@@ -9,7 +9,8 @@ import { DndContext, DragOverlay, PointerSensor, TouchSensor, useSensor, useSens
 import { moveEvent } from "./actions";
 import { EventDialog, type EventDialogState } from "./event-dialog";
 import { MonthView } from "./month-view";
-import type { Deadline, EventOccurrence } from "./types";
+import type { ContentDTO } from "@/features/content/types";
+import { POST_COLOR, type Deadline, type EventOccurrence } from "./types";
 import { WeekView } from "./week-view";
 
 type Props = {
@@ -24,6 +25,7 @@ type Props = {
   nowMin: number;
   occurrences: EventOccurrence[];
   deadlines: Deadline[];
+  posts: ContentDTO[];
   openNew?: boolean;
 };
 
@@ -99,6 +101,9 @@ export function AgendaView(props: Props) {
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-terracotta" /> Prazos das tarefas
         </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-full" style={{ background: POST_COLOR }} /> Posts
+        </span>
       </div>
 
       <DndContext
@@ -114,6 +119,7 @@ export function AgendaView(props: Props) {
             today={today}
             occurrences={occurrences}
             deadlines={props.deadlines}
+            posts={props.posts}
             onOpen={(series) => setDialog({ mode: "edit", series })}
             onCreate={(date) => setDialog({ mode: "create", date })}
           />
@@ -124,6 +130,7 @@ export function AgendaView(props: Props) {
             nowMin={props.nowMin}
             occurrences={occurrences}
             deadlines={props.deadlines}
+            posts={props.posts}
             onOpen={(series) => setDialog({ mode: "edit", series })}
             onCreate={(date, startTime, allDay) => setDialog({ mode: "create", date, startTime, allDay })}
           />

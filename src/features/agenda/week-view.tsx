@@ -7,7 +7,8 @@ import { ptBR } from "date-fns/locale";
 import { Plus } from "lucide-react";
 import { DayList } from "./day-list";
 import { groupBy } from "./month-view";
-import type { Deadline, EventOccurrence, EventSeries } from "./types";
+import type { ContentDTO } from "@/features/content/types";
+import { POST_COLOR, type Deadline, type EventOccurrence, type EventSeries } from "./types";
 
 const HOUR = 48; // px por hora
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -18,6 +19,7 @@ export function WeekView({
   nowMin,
   occurrences,
   deadlines,
+  posts,
   onOpen,
   onCreate,
 }: {
@@ -26,11 +28,13 @@ export function WeekView({
   nowMin: number;
   occurrences: EventOccurrence[];
   deadlines: Deadline[];
+  posts: ContentDTO[];
   onOpen: (s: EventSeries) => void;
   onCreate: (date: string, startTime?: string, allDay?: boolean) => void;
 }) {
   const occByDay = groupBy(occurrences, (o) => o.date);
   const dlByDay = groupBy(deadlines, (d) => d.date);
+  const postByDay = groupBy(posts, (p) => p.scheduledDate!);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export function WeekView({
                 <Plus className="size-4" />
               </button>
             </div>
-            <DayList occurrences={occByDay.get(day) ?? []} deadlines={dlByDay.get(day) ?? []} onOpen={onOpen} empty="Livre." />
+            <DayList occurrences={occByDay.get(day) ?? []} deadlines={dlByDay.get(day) ?? []} posts={postByDay.get(day) ?? []} onOpen={onOpen} empty="Livre." />
           </section>
         ))}
       </div>
@@ -92,6 +96,16 @@ export function WeekView({
                     >
                       {o.series.title}
                     </button>
+                  ))}
+                  {(postByDay.get(day) ?? []).map((p) => (
+                    <a
+                      key={p.id}
+                      href={`/conteudo?view=calendario&mes=${day.slice(0, 7)}`}
+                      className="truncate rounded px-1.5 py-0.5 text-[10px]"
+                      style={{ background: `${POST_COLOR}30` }}
+                    >
+                      <span className="font-mono text-[9px] text-ink-soft">{p.scheduledTime}</span> {p.title}
+                    </a>
                   ))}
                   {dl.slice(0, Math.max(0, 3 - allDay.length)).map((d) => (
                     <a

@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { and, count, eq, lt, ne, inArray } from "drizzle-orm";
+import { and, count, eq, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { contentItems, tasks } from "@/db/schema";
+import { tasks } from "@/db/schema";
+import { scheduleLabel } from "@/features/content/format";
+import { getContent } from "@/features/content/queries";
 import { MiniCalendar } from "@/features/agenda/mini-calendar";
 import { getAgenda } from "@/features/agenda/queries";
 import { HabitsHomeCard } from "@/features/habits/home-card";
@@ -18,7 +20,7 @@ export default async function HomePage() {
   const today = todayISO();
   const cal = monthNav("/agenda", undefined, today, "mes");
 
-  const [[todayCount], [overdueCount], [doneToday], activeHabits, agenda, [contentInProgress]] =
+  const [[todayCount], [overdueCount], [doneToday], activeHabits, agenda, content] =
     await Promise.all([
       db
         .select({ n: count() })
@@ -34,17 +36,12 @@ export default async function HomePage() {
         .where(and(eq(tasks.userId, user.id), eq(tasks.date, today), eq(tasks.status, "done"))),
       getHabits(user.id, today),
       getAgenda(user.id, cal.days[0], cal.days[cal.days.length - 1]),
-      db
-        .select({ n: count() })
-        .from(contentItems)
-        .where(
-          and(
-            eq(contentItems.userId, user.id),
-            inArray(contentItems.stage, ["creating", "review", "changes"]),
-          ),
-        ),
+      getContent(user.id),
     ]);
 
+  const nextPost = content.items
+    .filter((i) => i.scheduledDate && !i.late && i.stage !== "published")
+    .sort((a, b) => `${a.scheduledDate}${a.scheduledTime}`.localeCompare(`${b.scheduledDate}${b.scheduledTime}`))[0];
   const todayEvents = agenda.occurrences.filter((o) => o.date === today);
   const habitsToday = activeHabits.filter((h) => isScheduled(h, today)).length;
   const firstName = user.name.split(" ")[0];
@@ -66,7 +63,7 @@ export default async function HomePage() {
             ["Tarefa", "/tarefas?nova=1"],
             ["Hábito", "/habitos"],
             ["Compromisso", "/agenda?novo=1"],
-            ["Ideia de conteúdo", "/conteudo"],
+            ["Ideia de conteúdo", "/conteudo?nova=1"],
           ].map(([label, href]) => (
             <Link
               key={label}
@@ -93,12 +90,23 @@ export default async function HomePage() {
           today={today}
           occurrences={agenda.occurrences}
           deadlines={agenda.deadlines}
+          posts={agenda.posts}
         />
 
         <HabitsHomeCard habits={activeHabits} today={today} />
 
         <SummaryCard href="/conteudo" title="Conteúdo" dark>
-          <Stat value={contentInProgress.n} label="Em produção" light />
+          <Stat value={content.items.filter((i) => i.stage === "idea").length} label="Ideias" light />
+          <Stat value={content.items.filter((i) => ["creating", "review", "changes"].includes(i.stage)).length} label="Em produção" light />
+          <Stat value={content.items.filter((i) => i.stage === "approved").length} label="Aprovados" light />
+          {nextPost && (
+            <p className="w-full border-t border-paper/20 pt-3 text-sm">
+              <span className="label !text-paper/60">Próximo post</span>
+              <br />
+              <span className="font-semibold">{nextPost.title}</span>{" "}
+              <span className="text-paper/70">· {scheduleLabel(nextPost.scheduledDate!, nextPost.scheduledTime)}</span>
+            </p>
+          )}
         </SummaryCard>
       </section>
     </div>

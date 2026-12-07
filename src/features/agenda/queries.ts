@@ -5,6 +5,7 @@ import { events, tasks } from "@/db/schema";
 import { APP_TIMEZONE } from "@/lib/dates";
 import { utcToZoned, zonedToUtc } from "@/lib/tz";
 import { addDaysISO } from "@/lib/week";
+import { getScheduledContent } from "@/features/content/queries";
 import {
   DEFAULT_EVENT_COLOR,
   isEventRepeat,
@@ -99,7 +100,7 @@ export async function getAgenda(userId: string, from: string, to: string) {
   const fromUtc = zonedToUtc(from, "00:00", APP_TIMEZONE);
   const toUtc = zonedToUtc(addDaysISO(to, 1), "00:00", APP_TIMEZONE);
 
-  const [eventRows, taskRows] = await Promise.all([
+  const [eventRows, taskRows, posts] = await Promise.all([
     db
       .select()
       .from(events)
@@ -119,6 +120,7 @@ export async function getAgenda(userId: string, from: string, to: string) {
       .from(tasks)
       .where(and(eq(tasks.userId, userId), gte(tasks.date, from), lte(tasks.date, to)))
       .orderBy(asc(tasks.date), asc(tasks.position)),
+    getScheduledContent(userId, from, to),
   ]);
 
   const occurrences = eventRows
@@ -133,5 +135,5 @@ export async function getAgenda(userId: string, from: string, to: string) {
     done: t.status === "done",
   }));
 
-  return { occurrences, deadlines };
+  return { occurrences, deadlines, posts };
 }

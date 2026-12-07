@@ -8,7 +8,8 @@ import { Plus } from "lucide-react";
 import { useDraggable } from "@dnd-kit/core";
 import { DropZone } from "@/features/tasks/dnd-parts";
 import { DayList } from "./day-list";
-import type { Deadline, EventOccurrence, EventSeries } from "./types";
+import type { ContentDTO } from "@/features/content/types";
+import { POST_COLOR, type Deadline, type EventOccurrence, type EventSeries } from "./types";
 
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const MAX_VISIBLE = 4;
@@ -19,6 +20,7 @@ export function MonthView({
   today,
   occurrences,
   deadlines,
+  posts,
   onOpen,
   onCreate,
 }: {
@@ -27,12 +29,14 @@ export function MonthView({
   today: string;
   occurrences: EventOccurrence[];
   deadlines: Deadline[];
+  posts: ContentDTO[];
   onOpen: (s: EventSeries) => void;
   onCreate: (date: string) => void;
 }) {
   const [selected, setSelected] = useState(today.startsWith(month) ? today : `${month}-01`);
   const occByDay = groupBy(occurrences, (o) => o.date);
   const dlByDay = groupBy(deadlines, (d) => d.date);
+  const postByDay = groupBy(posts, (p) => p.scheduledDate!);
 
   return (
     <div>
@@ -51,7 +55,8 @@ export function MonthView({
             const dl = dlByDay.get(day) ?? [];
             const inMonth = day.startsWith(month);
             const isToday = day === today;
-            const items = occ.length + dl.length;
+            const ps = postByDay.get(day) ?? [];
+            const items = occ.length + dl.length + ps.length;
             return (
               <DropZone
                 key={day}
@@ -85,6 +90,7 @@ export function MonthView({
                       <span key={o.key} className="size-1.5 rounded-full" style={{ background: o.series.color }} />
                     ))}
                     {dl.length > 0 && <span className="size-1.5 rounded-full bg-terracotta" />}
+                    {ps.length > 0 && <span className="size-1.5 rounded-full" style={{ background: POST_COLOR }} />}
                   </span>
                 </button>
 
@@ -112,7 +118,17 @@ export function MonthView({
                     {occ.slice(0, MAX_VISIBLE).map((o) => (
                       <EventPill key={o.key} occ={o} onOpen={() => onOpen(o.series)} />
                     ))}
-                    {dl.slice(0, Math.max(0, MAX_VISIBLE - occ.length)).map((d) => (
+                    {ps.slice(0, Math.max(0, MAX_VISIBLE - occ.length)).map((p) => (
+                      <a
+                        key={p.id}
+                        href={`/conteudo?view=calendario&mes=${month}`}
+                        className="truncate rounded-md px-1.5 py-0.5 text-[10.5px] hover:brightness-95"
+                        style={{ background: `${POST_COLOR}30` }}
+                      >
+                        <span className="font-mono text-[9.5px] text-ink-soft">{p.scheduledTime}</span> {p.title}
+                      </a>
+                    ))}
+                    {dl.slice(0, Math.max(0, MAX_VISIBLE - occ.length - ps.length)).map((d) => (
                       <a
                         key={d.id}
                         href={`/tarefas?semana=${d.date}`}
@@ -150,7 +166,7 @@ export function MonthView({
             <Plus className="size-3.5" /> Compromisso
           </button>
         </div>
-        <DayList occurrences={occByDay.get(selected) ?? []} deadlines={dlByDay.get(selected) ?? []} onOpen={onOpen} />
+        <DayList occurrences={occByDay.get(selected) ?? []} deadlines={dlByDay.get(selected) ?? []} posts={postByDay.get(selected) ?? []} onOpen={onOpen} />
       </section>
     </div>
   );

@@ -1,12 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { Flame } from "lucide-react";
 import { HabitCheck, useHabitLogs } from "./habit-check";
 import { isScheduled, type HabitDTO } from "./types";
 
 export function HabitsHomeCard({ habits, today }: { habits: HabitDTO[]; today: string }) {
-  const todays = habits.filter((h) => isScheduled(h, today));
+  const todays = useMemo(() => habits.filter((h) => isScheduled(h, today)), [habits, today]);
   const { logs, setCount } = useHabitLogs(todays);
   const done = todays.filter((h) => (logs[h.id]?.[today] ?? 0) >= h.targetPerDay).length;
 

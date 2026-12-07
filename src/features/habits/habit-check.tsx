@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import clsx from "clsx";
 import { Check, Minus } from "lucide-react";
 import { setHabitCount } from "./actions";
@@ -10,7 +10,12 @@ import type { HabitDTO } from "./types";
 export function useHabitLogs(habits: HabitDTO[]) {
   const [logs, setLogs] = useState(() => Object.fromEntries(habits.map((h) => [h.id, h.logs])));
   const [, start] = useTransition();
-  useEffect(() => setLogs(Object.fromEntries(habits.map((h) => [h.id, h.logs]))), [habits]);
+  // Sincroniza só quando o CONTEÚDO vindo do servidor muda (não a cada nova lista criada no render),
+  // senão o componente entra em ciclo infinito e trava a navegação.
+  const signature = useMemo(() => JSON.stringify(habits.map((h) => [h.id, h.logs])), [habits]);
+  useEffect(() => {
+    setLogs(Object.fromEntries((JSON.parse(signature) as [string, Record<string, number>][])));
+  }, [signature]);
 
   function setCount(habitId: string, date: string, count: number) {
     setLogs((all) => ({ ...all, [habitId]: { ...all[habitId], [date]: count } }));

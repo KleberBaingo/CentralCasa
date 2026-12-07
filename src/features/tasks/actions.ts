@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, ne, sql } from "drizzle-orm";
+import { todayISO } from "@/lib/dates";
 import { db } from "@/db";
 import { projects, taskChecklistItems, tasks } from "@/db/schema";
 import { requireUser } from "@/lib/session";
@@ -265,4 +266,25 @@ export async function createProject(name: string) {
     .returning({ id: projects.id, name: projects.name, color: projects.color });
   refresh();
   return p;
+}
+
+/* ───────────── pendências ───────────── */
+
+/** Move todas as tarefas atrasadas (não concluídas) para hoje, mantendo o período. */
+export async function rescheduleOverdueToToday() {
+  const user = await requireUser();
+  const today = todayISO();
+  const overdue = await db
+    .select({ id: tasks.id, period: tasks.period })
+    .from(tasks)
+    .where(and(eq(tasks.userId, user.id), lt(tasks.date, today), ne(tasks.status, "done")))
+    .orderBy(asc(tasks.date), asc(tasks.position));
+  for (const t of overdue) {
+    await db
+      .update(tasks)
+      .set({ date: today, position: await nextPosition(user.id, today, t.period), updatedAt: new Date() })
+      .where(eq(tasks.id, t.id));
+  }
+  refresh();
+  return overdue.length;
 }

@@ -48,7 +48,7 @@ export async function getTaskBoard(userId: string, from: ISODate, to: ISODate, t
     db
       .select()
       .from(tasks)
-      .where(and(eq(tasks.userId, userId), lt(tasks.date, today), lt(tasks.date, from), ne(tasks.status, "done")))
+      .where(and(eq(tasks.userId, userId), lt(tasks.date, today), ne(tasks.status, "done")))
       .orderBy(asc(tasks.date), ...order),
     db
       .select()
@@ -62,8 +62,10 @@ export async function getTaskBoard(userId: string, from: ISODate, to: ISODate, t
       .orderBy(asc(projects.name)),
   ]);
 
+  // Uma atrasada pode estar também no intervalo visível: remove duplicadas.
+  const unique = [...new Map([...week, ...overdue, ...inbox].map((t) => [t.id, t])).values()];
   return {
-    tasks: await withChecklistCounts([...week, ...overdue, ...inbox]),
+    tasks: await withChecklistCounts(unique),
     projects: projectRows satisfies ProjectDTO[],
   };
 }

@@ -3,15 +3,15 @@
 import clsx from "clsx";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Check, ListChecks, Repeat } from "lucide-react";
+import { CalendarDays, Check, ListChecks, Repeat } from "lucide-react";
 import type { ProjectDTO, TaskDTO } from "./types";
 
 export function dueLabel(date: string, today: string) {
-  const d = parseISO(date);
-  const diff = Math.round((parseISO(today).getTime() - d.getTime()) / 86_400_000);
+  const diff = Math.round((parseISO(today).getTime() - parseISO(date).getTime()) / 86_400_000);
   if (diff === 1) return "ontem";
   if (diff === 0) return "hoje";
-  return format(d, "d 'de' MMM", { locale: ptBR });
+  if (diff === -1) return "amanhã";
+  return format(parseISO(date), "d 'de' MMM.", { locale: ptBR });
 }
 
 export function TaskCard({
@@ -35,9 +35,9 @@ export function TaskCard({
   return (
     <div
       className={clsx(
-        "group rounded-xl border border-line bg-paper p-3 text-left shadow-sm transition",
-        done && "opacity-60",
-        dragging && "rotate-1 shadow-lg ring-2 ring-terracotta/40",
+        "rounded-[14px] border border-line/70 bg-[#f9f4ea] p-3 transition",
+        done ? "bg-[#f3ede2]" : "shadow-[0_1px_2px_rgba(58,46,36,0.06)] hover:border-terracotta/40",
+        dragging && "rotate-[1.5deg] shadow-xl ring-2 ring-terracotta/40",
       )}
     >
       <div className="flex items-start gap-2.5">
@@ -50,36 +50,60 @@ export function TaskCard({
             onToggle();
           }}
           className={clsx(
-            "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border transition",
-            done ? "border-terracotta bg-terracotta text-paper" : "border-ink-soft/60 hover:border-terracotta",
+            "mt-[1px] grid size-[17px] shrink-0 place-items-center rounded-full border-[1.5px] transition",
+            done ? "border-terracotta bg-terracotta text-paper" : "border-ink-soft/50 hover:border-terracotta",
           )}
         >
-          {done && <Check className="size-3" strokeWidth={3} />}
+          {done && <Check className="size-2.5" strokeWidth={3.5} />}
         </button>
 
-        <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
-          <p className={clsx("text-[13px] font-semibold leading-snug", done && "line-through")}>{task.title}</p>
-          {task.notes && <p className="mt-0.5 line-clamp-2 text-xs text-ink-soft">{task.notes}</p>}
+        <button type="button" onClick={onOpen} className="min-w-0 flex-1 cursor-pointer text-left">
+          <p
+            className={clsx(
+              "text-[12.5px] font-semibold leading-snug",
+              done && "text-ink-soft line-through decoration-ink-soft/60",
+            )}
+          >
+            {task.title}
+          </p>
+          {task.notes && (
+            <p className={clsx("mt-1 line-clamp-2 text-[11px] leading-snug text-ink-soft", done && "opacity-70")}>
+              {task.notes}
+            </p>
+          )}
+
+          {task.checklistTotal > 0 && (
+            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-ink-soft">
+              <ListChecks className="size-3" />
+              {task.checklistDone} de {task.checklistTotal}
+            </p>
+          )}
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {task.checklistTotal > 0 && (
-              <Chip>
-                <ListChecks className="size-3" /> {task.checklistDone} de {task.checklistTotal}
+            {overdue && (
+              <Chip tone="danger">
+                <CalendarDays className="size-2.5" /> {dueLabel(task.date!, today)}
               </Chip>
             )}
-            {overdue && <Chip tone="danger">{dueLabel(task.date!, today)}</Chip>}
-            {!done && task.status === "doing" && <Chip tone="doing">◐ fazendo</Chip>}
-            {!done && task.status === "todo" && overdue && <Chip tone="warn">○ falta fazer</Chip>}
+            {done ? (
+              <Chip tone="done">
+                <Check className="size-2.5" strokeWidth={3} /> concluído
+              </Chip>
+            ) : task.status === "doing" ? (
+              <Chip tone="doing">◐ fazendo</Chip>
+            ) : (
+              <Chip tone="todo">○ falta fazer</Chip>
+            )}
             {task.recurrence && (
-              <Chip>
-                <Repeat className="size-3" />
+              <Chip tone="done">
+                <Repeat className="size-2.5" />
               </Chip>
             )}
           </div>
 
           {project && (
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-ink-soft">
-              <span className="size-2 rounded-full" style={{ background: project.color }} />
+            <p className={clsx("mt-2 flex items-center gap-1.5 text-[11px] text-ink-soft", done && "opacity-70")}>
+              <span className="size-1.5 rounded-full" style={{ background: project.color }} />
               {project.name}
             </p>
           )}
@@ -89,15 +113,15 @@ export function TaskCard({
   );
 }
 
-function Chip({ children, tone }: { children: React.ReactNode; tone?: "danger" | "doing" | "warn" }) {
+export function Chip({ children, tone }: { children: React.ReactNode; tone: "danger" | "doing" | "todo" | "done" }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide",
-        tone === "danger" && "border-danger/30 bg-danger/10 text-danger",
-        tone === "doing" && "border-indigo-300 bg-indigo-50 text-indigo-700",
-        tone === "warn" && "border-terracotta/30 bg-terracotta/10 text-terracotta-deep",
-        !tone && "border-line bg-card text-ink-soft",
+        "inline-flex items-center gap-1 rounded-[6px] border px-1.5 py-[3px] font-mono text-[9.5px] font-medium uppercase leading-none tracking-wide",
+        tone === "danger" && "border-[#e7b9ad] bg-[#f6e1da] text-[#b03a26]",
+        tone === "doing" && "border-[#c9c8ee] bg-[#e9e8f8] text-[#4f4bb8]",
+        tone === "todo" && "border-[#ecc79d] bg-[#fbeedc] text-[#c26a12]",
+        tone === "done" && "border-line bg-card text-ink-soft",
       )}
     >
       {children}

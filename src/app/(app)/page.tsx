@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { and, count, eq, lt, ne, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { contentItems, habits, tasks } from "@/db/schema";
+import { contentItems, tasks } from "@/db/schema";
 import { MiniCalendar } from "@/features/agenda/mini-calendar";
 import { getAgenda } from "@/features/agenda/queries";
+import { HabitsHomeCard } from "@/features/habits/home-card";
+import { getHabits } from "@/features/habits/queries";
+import { isScheduled } from "@/features/habits/types";
 import { monthNav } from "@/lib/calendar-nav";
 import { requireUser } from "@/lib/session";
 import { greeting, longDate, todayISO } from "@/lib/dates";
@@ -14,7 +17,6 @@ export default async function HomePage() {
   const user = await requireUser();
   const today = todayISO();
   const cal = monthNav("/agenda", undefined, today, "mes");
-  const weekday = new Date(`${today}T12:00:00`).getDay();
 
   const [[todayCount], [overdueCount], [doneToday], activeHabits, agenda, [contentInProgress]] =
     await Promise.all([
@@ -30,10 +32,7 @@ export default async function HomePage() {
         .select({ n: count() })
         .from(tasks)
         .where(and(eq(tasks.userId, user.id), eq(tasks.date, today), eq(tasks.status, "done"))),
-      db
-        .select({ id: habits.id, days: habits.daysOfWeek })
-        .from(habits)
-        .where(and(eq(habits.userId, user.id), eq(habits.archived, false))),
+      getHabits(user.id, today),
       getAgenda(user.id, cal.days[0], cal.days[cal.days.length - 1]),
       db
         .select({ n: count() })
@@ -47,7 +46,7 @@ export default async function HomePage() {
     ]);
 
   const todayEvents = agenda.occurrences.filter((o) => o.date === today);
-  const habitsToday = activeHabits.filter((h) => h.days.includes(weekday)).length;
+  const habitsToday = activeHabits.filter((h) => isScheduled(h, today)).length;
   const firstName = user.name.split(" ")[0];
 
   return (
@@ -96,9 +95,10 @@ export default async function HomePage() {
           deadlines={agenda.deadlines}
         />
 
+        <HabitsHomeCard habits={activeHabits} today={today} />
+
         <SummaryCard href="/conteudo" title="Conteúdo" dark>
           <Stat value={contentInProgress.n} label="Em produção" light />
-          <Stat value={habitsToday} label="Hábitos hoje" light />
         </SummaryCard>
       </section>
     </div>

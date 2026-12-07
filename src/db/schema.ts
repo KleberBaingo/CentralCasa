@@ -118,7 +118,7 @@ export const tasks = pgTable(
     period: dayPeriod("period").notNull().default("any"),
     /** Ordem dentro da coluna (dia + período) para o arrastar-e-soltar. */
     position: integer("position").notNull().default(0),
-    /** Regra de repetição no formato RRULE (ex.: "FREQ=WEEKLY;BYDAY=MO,WE"). */
+    /** Repetição: daily | weekdays | weekly | monthly (ver src/lib/week.ts). */
     recurrence: text("recurrence"),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

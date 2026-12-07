@@ -64,7 +64,7 @@ export default async function HomePage() {
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           {[
-            ["Tarefa", "/tarefas"],
+            ["Tarefa", "/tarefas?nova=1"],
             ["Hábito", "/habitos"],
             ["Compromisso", "/agenda"],
             ["Ideia de conteúdo", "/conteudo"],

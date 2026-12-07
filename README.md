@@ -99,7 +99,7 @@ Quando o app estiver em uso de verdade, passaremos a usar migrações (`db:gener
 ## 6. Roadmap
 
 - [x] **Fase 1 — Fundação:** login, banco, layout, tema, PWA, Início com resumo
-- [ ] **Fase 2 — Tarefas:** CRUD, semana por dia/período, arrastar e soltar, checklist
+- [x] **Fase 2 — Tarefas:** semana por dia/período, arrastar e soltar, checklist, projetos, repetição
 - [ ] **Fase 3 — Agenda:** calendário mensal/semanal juntando eventos, prazos e posts
 - [ ] **Fase 4 — Hábitos:** check diário, contagem e sequência
 - [ ] **Fase 5 — Conteúdo:** kanban por etapa, plataformas, calendário editorial

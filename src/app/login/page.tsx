@@ -25,7 +25,13 @@ export default function LoginPage() {
 
     setLoading(false);
     if (error) {
-      setError(error.message ?? "Não foi possível entrar.");
+      setError(
+        error.status === 429
+          ? "Muitas tentativas seguidas. Espere alguns segundos e tente de novo."
+          : error.status === 401
+            ? "E-mail ou senha incorretos."
+            : (error.message ?? "Não foi possível entrar."),
+      );
       return;
     }
     router.push("/");

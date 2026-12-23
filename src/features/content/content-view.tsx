@@ -18,9 +18,10 @@ import {
 import { DropZone } from "@/features/tasks/dnd-parts";
 import type { ProjectDTO } from "@/features/tasks/types";
 import { moveContent, rescheduleContent } from "./actions";
-import { ContentCard, PlatformChip, scheduleLabel } from "./content-card";
+import { CampaignDialog, CampaignsBoard, type CampaignDialogState } from "./campaigns";
+import { ContentCard, PlatformChip, dueInfo, scheduleLabel } from "./content-card";
 import { ContentDialog, type ContentDialogState } from "./content-dialog";
-import { PLATFORMS, STAGES, platformMeta, type ContentDTO, type Platform, type Stage } from "./types";
+import { PLATFORMS, STAGES, platformMeta, type CampaignDTO, type ContentDTO, type Platform, type Stage } from "./types";
 
 const STAGE_ICON: Record<Stage, React.ReactNode> = {
   idea: <Lightbulb className="size-4" />,
@@ -32,10 +33,11 @@ const STAGE_ICON: Record<Stage, React.ReactNode> = {
 };
 
 type Props = {
-  view: "etapas" | "calendario" | "resumo";
+  view: "etapas" | "calendario" | "campanhas" | "resumo";
   today: string;
   items: ContentDTO[];
   projects: ProjectDTO[];
+  campaigns: CampaignDTO[];
   month: { key: string; month: string; label: string; days: string[]; prevHref: string; nextHref: string };
   openNew?: boolean;
 };
@@ -44,6 +46,8 @@ export function ContentView(props: Props) {
   const { view, today, projects } = props;
   const [items, setItems] = useState(props.items);
   const [filter, setFilter] = useState<Platform | "all">("all");
+  const [campaignFilter, setCampaignFilter] = useState<string>("all");
+  const [campaignDialog, setCampaignDialog] = useState<{ mode: "create" } | { mode: "edit"; id: string } | null>(null);
   const [dialog, setDialog] = useState<ContentDialogState>(props.openNew ? { mode: "create" } : null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -51,7 +55,24 @@ export function ContentView(props: Props) {
   useEffect(() => setItems(props.items), [props.items]);
 
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
-  const visible = filter === "all" ? items : items.filter((i) => i.platform === filter);
+  const campaignById = useMemo(() => new Map(props.campaigns.map((c) => [c.id, c])), [props.campaigns]);
+  const visible = items.filter(
+    (i) =>
+      (filter === "all" || i.platform === filter) &&
+      (campaignFilter === "all" || (campaignFilter === "none" ? !i.campaignId : i.campaignId === campaignFilter)),
+  );
+  // A janela da campanha sempre lê a versão mais nova (ex.: depois de marcar como pago).
+  const campaignDialogState: CampaignDialogState =
+    campaignDialog?.mode === "edit"
+      ? campaignById.has(campaignDialog.id)
+        ? { mode: "edit", campaign: campaignById.get(campaignDialog.id)! }
+        : null
+      : campaignDialog;
+  const cardExtra = (i: ContentDTO) => ({
+    project: i.projectId ? projectById.get(i.projectId) : undefined,
+    campaign: i.campaignId ? campaignById.get(i.campaignId) : undefined,
+    today,
+  });
   const usedPlatforms = PLATFORMS.filter((p) => items.some((i) => i.platform === p.id));
 
   const sensors = useSensors(
@@ -120,6 +141,9 @@ export function ContentView(props: Props) {
           <Tab href="/conteudo?view=calendario" active={view === "calendario"}>
             Calendário
           </Tab>
+          <Tab href="/conteudo?view=campanhas" active={view === "campanhas"}>
+            Campanhas
+          </Tab>
           <Tab href="/conteudo?view=resumo" active={view === "resumo"}>
             Resumo
           </Tab>
@@ -136,20 +160,46 @@ export function ContentView(props: Props) {
           </div>
         )}
         <button
-          onClick={() => setDialog({ mode: "create", platform: filter === "all" ? undefined : filter })}
-          aria-label="Nova ideia"
+          onClick={() =>
+            view === "campanhas"
+              ? setCampaignDialog({ mode: "create" })
+              : setDialog({
+                  mode: "create",
+                  platform: filter === "all" ? undefined : filter,
+                  campaignId: campaignFilter !== "all" && campaignFilter !== "none" ? campaignFilter : undefined,
+                })
+          }
+          aria-label={view === "campanhas" ? "Nova campanha" : "Nova ideia"}
           className="ml-auto flex items-center gap-2 rounded-full border border-dashed border-terracotta/60 py-1.5 pl-1.5 pr-1.5 text-[13px] hover:bg-card sm:pr-4"
         >
           <span className="grid size-6 place-items-center rounded-full bg-card-strong">
             <Plus className="size-3.5" />
           </span>
-          <span className="max-sm:hidden">Nova ideia</span>
+          <span className="max-sm:hidden">{view === "campanhas" ? "Nova campanha" : "Nova ideia"}</span>
         </button>
       </div>
 
       {/* Filtro de plataforma */}
-      {view !== "resumo" && (
+      {(view === "etapas" || view === "calendario") && (
         <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          {props.campaigns.length > 0 && (
+            <select
+              value={campaignFilter}
+              onChange={(e) => setCampaignFilter(e.target.value)}
+              aria-label="Filtrar por campanha"
+              className="shrink-0 rounded-full border border-line bg-card px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wide outline-none"
+            >
+              <option value="all">Todas as campanhas</option>
+              <option value="none">Sem campanha</option>
+              {props.campaigns
+                .filter((c) => c.status !== "encerrada")
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.brand || c.name}
+                  </option>
+                ))}
+            </select>
+          )}
           <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
             Todas · {items.length}
           </FilterChip>
@@ -165,7 +215,7 @@ export function ContentView(props: Props) {
         {view === "etapas" && (
           <Kanban
             items={visible}
-            projectById={projectById}
+            cardExtra={cardExtra}
             onOpen={open}
             onCreate={(stage) => setDialog({ mode: "create", stage, platform: filter === "all" ? undefined : filter })}
           />
@@ -184,7 +234,7 @@ export function ContentView(props: Props) {
           {active ? (
             view === "etapas" ? (
               <div className="w-[240px]">
-                <ContentCard item={active} project={active.projectId ? projectById.get(active.projectId) : undefined} onOpen={() => {}} dragging />
+                <ContentCard item={active} {...cardExtra(active)} onOpen={() => {}} dragging />
               </div>
             ) : (
               <div className="w-40 truncate rounded-md bg-paper px-2 py-1 text-[11px] shadow-lg ring-2 ring-terracotta/40">{active.title}</div>
@@ -193,9 +243,20 @@ export function ContentView(props: Props) {
         </DragOverlay>
       </DndContext>
 
-      {view === "resumo" && <Summary items={items} onOpen={open} />}
+      {view === "campanhas" && (
+        <CampaignsBoard
+          campaigns={props.campaigns}
+          items={items}
+          today={today}
+          onOpenCampaign={(c) => setCampaignDialog({ mode: "edit", id: c.id })}
+          onCreate={() => setCampaignDialog({ mode: "create" })}
+        />
+      )}
 
-      <ContentDialog state={dialog} projects={projects} onClose={() => setDialog(null)} />
+      {view === "resumo" && <Summary items={items} today={today} onOpen={open} />}
+
+      <CampaignDialog state={campaignDialogState} items={items} today={today} onClose={() => setCampaignDialog(null)} onOpenItem={open} />
+      <ContentDialog state={dialog} projects={projects} campaigns={props.campaigns} onClose={() => setDialog(null)} />
     </>
   );
 }
@@ -204,12 +265,12 @@ export function ContentView(props: Props) {
 
 function Kanban({
   items,
-  projectById,
+  cardExtra,
   onOpen,
   onCreate,
 }: {
   items: ContentDTO[];
-  projectById: Map<string, ProjectDTO>;
+  cardExtra: (i: ContentDTO) => Omit<React.ComponentProps<typeof ContentCard>, "item" | "onOpen">;
   onOpen: (i: ContentDTO) => void;
   onCreate: (s: Stage) => void;
 }) {
@@ -235,7 +296,7 @@ function Kanban({
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2 [scrollbar-width:thin]">
               {list.map((i) => (
                 <DraggableItem key={i.id} id={i.id}>
-                  <ContentCard item={i} project={i.projectId ? projectById.get(i.projectId) : undefined} onOpen={() => onOpen(i)} />
+                  <ContentCard item={i} {...cardExtra(i)} onOpen={() => onOpen(i)} />
                 </DraggableItem>
               ))}
               {list.length === 0 && <p className="grid h-24 place-items-center text-[11px] text-ink-soft/70">Arraste para cá</p>}
@@ -376,7 +437,11 @@ function CalendarPill({ item, onOpen }: { item: ContentDTO; onOpen: () => void }
 
 /* ───────────── Resumo ───────────── */
 
-function Summary({ items, onOpen }: { items: ContentDTO[]; onOpen: (i: ContentDTO) => void }) {
+function Summary({ items, today, onOpen }: { items: ContentDTO[]; today: string; onOpen: (i: ContentDTO) => void }) {
+  const deadlines = items
+    .filter((i) => i.dueDate && i.stage !== "published")
+    .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
+    .slice(0, 8);
   const upcoming = items
     .filter((i) => i.scheduledDate && !i.late && i.stage !== "published")
     .sort((a, b) => `${a.scheduledDate}${a.scheduledTime}`.localeCompare(`${b.scheduledDate}${b.scheduledTime}`))
@@ -401,6 +466,30 @@ function Summary({ items, onOpen }: { items: ContentDTO[]; onOpen: (i: ContentDT
           </Link>
         ))}
       </div>
+
+      {deadlines.length > 0 && (
+        <section className="card p-5">
+          <h3 className="mb-3 font-serif text-2xl">Próximos prazos de entrega</h3>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {deadlines.map((i) => {
+              const due = dueInfo(i, today)!;
+              return (
+                <li key={i.id}>
+                  <button onClick={() => onOpen(i)} className="flex w-full items-center gap-2 rounded-xl border border-line/70 bg-[#f9f4ea] p-2.5 text-left hover:border-terracotta/40">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold">{i.title}</span>
+                      <span className={clsx("text-[11px]", due.tone === "late" ? "font-semibold text-danger" : due.tone === "soon" ? "text-terracotta-deep" : "text-ink-soft")}>
+                        {due.label} · {STAGES.find((s) => s.id === i.stage)?.label}
+                      </span>
+                    </span>
+                    <PlatformChip platform={i.platform} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card p-5">

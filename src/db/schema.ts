@@ -19,8 +19,26 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /**
+   * Casa compartilhada: se preenchido, este usuário vê e edita os dados do "dono da casa".
+   * Todos os dados ficam gravados com o id do dono (ver requireUser em lib/session.ts).
+   */
+  householdOwnerId: text("household_owner_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/** Convites para entrar na casa (link com token, uso único). */
+export const invites = pgTable("invites", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  usedBy: text("used_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const session = pgTable("session", {
@@ -85,7 +103,13 @@ export const contentPlatform = pgEnum("content_platform", [
   "linkedin",
   "blog",
   "other",
+  "kwai",
 ]);
+
+export const campaignKind = pgEnum("campaign_kind", ["publi", "projeto"]);
+export const campaignStatus = pgEnum("campaign_status", ["negociando", "ativa", "entregue", "encerrada"]);
+/** Aprovação da marca em cada entregável. */
+export const brandApproval = pgEnum("brand_approval", ["pendente", "enviado", "ajustes", "aprovado"]);
 
 /* ───────────────────────── Projetos / etiquetas ───────────────────────── */
 
@@ -110,6 +134,8 @@ export const tasks = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
+    /** Quem faz (membro da casa). */
+    assigneeId: text("assignee_id").references(() => user.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     notes: text("notes"),
     status: taskStatus("status").notNull().default("todo"),
@@ -190,6 +216,31 @@ export const events = pgTable(
   (t) => [index("events_user_start_idx").on(t.userId, t.startsAt)],
 );
 
+/* ───────────────────────── Campanhas / publis ───────────────────────── */
+
+export const campaigns = pgTable("campaigns", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  /** Marca ou cliente (vazio em projetos próprios). */
+  brand: text("brand"),
+  kind: campaignKind("kind").notNull().default("publi"),
+  status: campaignStatus("status").notNull().default("ativa"),
+  color: text("color").notNull().default("#c8843a"),
+  /** Prazo final da campanha. */
+  dueDate: date("due_date"),
+  /** Cachê em centavos. */
+  feeCents: integer("fee_cents"),
+  /** Data prevista do pagamento. */
+  paymentDue: date("payment_due"),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  contact: text("contact"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /* ───────────────────────── Conteúdo ───────────────────────── */
 
 export const contentItems = pgTable(
@@ -200,6 +251,12 @@ export const contentItems = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
+    campaignId: uuid("campaign_id").references(() => campaigns.id, { onDelete: "set null" }),
+    assigneeId: text("assignee_id").references(() => user.id, { onDelete: "set null" }),
+    /** Aprovação da marca (só faz sentido em publis). */
+    approval: brandApproval("approval"),
+    /** Prazo de entrega combinado. */
+    dueDate: date("due_date"),
     title: text("title").notNull(),
     description: text("description"),
     platform: contentPlatform("platform").notNull().default("instagram"),
@@ -220,3 +277,14 @@ export const contentItems = pgTable(
   },
   (t) => [index("content_user_stage_idx").on(t.userId, t.stage)],
 );
+
+/** Checklist de itens de um post (roupas, produtos, cenário, equipamentos…). */
+export const contentChecklistItems = pgTable("content_checklist_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  contentId: uuid("content_id")
+    .notNull()
+    .references(() => contentItems.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  done: boolean("done").notNull().default(false),
+  position: integer("position").notNull().default(0),
+});

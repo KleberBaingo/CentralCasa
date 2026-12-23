@@ -9,7 +9,7 @@ import { useDraggable } from "@dnd-kit/core";
 import { DropZone } from "@/features/tasks/dnd-parts";
 import { DayList } from "./day-list";
 import type { ContentDTO } from "@/features/content/types";
-import { POST_COLOR, type Deadline, type EventOccurrence, type EventSeries } from "./types";
+import { POST_COLOR, deadlineIcon, deadlineTag, type Deadline, type EventOccurrence, type EventSeries } from "./types";
 
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const MAX_VISIBLE = 4;
@@ -131,13 +131,13 @@ export function MonthView({
                     {dl.slice(0, Math.max(0, MAX_VISIBLE - occ.length - ps.length)).map((d) => (
                       <a
                         key={d.id}
-                        href={`/tarefas?semana=${d.date}`}
+                        href={d.href}
                         className={clsx(
                           "truncate rounded-md border border-dashed border-terracotta/50 px-1.5 py-0.5 text-[10.5px] text-terracotta-deep hover:bg-paper",
                           d.done && "line-through opacity-60",
                         )}
                       >
-                        ○ {d.title}
+                        {deadlineIcon(d)} {d.title}
                       </a>
                     ))}
                     {items > MAX_VISIBLE && (

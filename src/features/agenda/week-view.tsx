@@ -8,7 +8,7 @@ import { Plus } from "lucide-react";
 import { DayList } from "./day-list";
 import { groupBy } from "./month-view";
 import type { ContentDTO } from "@/features/content/types";
-import { POST_COLOR, type Deadline, type EventOccurrence, type EventSeries } from "./types";
+import { POST_COLOR, deadlineIcon, deadlineTag, type Deadline, type EventOccurrence, type EventSeries } from "./types";
 
 const HOUR = 48; // px por hora
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -110,13 +110,13 @@ export function WeekView({
                   {dl.slice(0, Math.max(0, 3 - allDay.length)).map((d) => (
                     <a
                       key={d.id}
-                      href={`/tarefas?semana=${d.date}`}
+                      href={d.href}
                       className={clsx(
                         "truncate rounded border border-dashed border-terracotta/50 px-1.5 py-0.5 text-[10px] text-terracotta-deep hover:bg-paper",
                         d.done && "line-through opacity-60",
                       )}
                     >
-                      ○ {d.title}
+                      {deadlineIcon(d)} {d.title}
                     </a>
                   ))}
                   {allDay.length + dl.length > 3 && allDay.length < 3 && (

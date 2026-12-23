@@ -40,14 +40,23 @@ export type EventOccurrence = {
   series: EventSeries;
 };
 
-/** Prazo de uma tarefa (aparece na agenda junto com os compromissos). */
+/** Prazo que aparece na agenda: tarefa, entrega de conteúdo ou pagamento de publi a receber. */
 export type Deadline = {
   id: string;
+  kind: "task" | "content" | "payment";
   title: string;
   date: string;
   period: "any" | "morning" | "afternoon" | "night";
   done: boolean;
+  /** Para onde levar ao tocar. */
+  href: string;
 };
+
+/** Texto curto à direita do prazo. */
+export const deadlineTag = (d: Deadline) =>
+  d.kind === "content" ? "entrega" : d.kind === "payment" ? "receber" : { any: "qualquer hora", morning: "manhã", afternoon: "tarde", night: "noite" }[d.period];
+
+export const deadlineIcon = (d: Deadline) => (d.kind === "payment" ? "$" : d.kind === "content" ? "⚑" : "○");
 
 export const isEventRepeat = (v: unknown): v is EventRepeat => EVENT_REPEATS.some((r) => r.id === v);
 

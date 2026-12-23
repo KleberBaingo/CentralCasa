@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarDays, Check, ListChecks, Repeat } from "lucide-react";
+import { MemberAvatar } from "@/components/members";
 import type { ProjectDTO, TaskDTO } from "./types";
 
 export function dueLabel(date: string, today: string) {
@@ -101,11 +102,18 @@ export function TaskCard({
             )}
           </div>
 
-          {project && (
-            <p className={clsx("mt-2 flex items-center gap-1.5 text-[11px] text-ink-soft", done && "opacity-70")}>
-              <span className="size-1.5 rounded-full" style={{ background: project.color }} />
-              {project.name}
-            </p>
+          {(project || task.assigneeId) && (
+            <div className={clsx("mt-2 flex items-center gap-1.5 text-[11px] text-ink-soft", done && "opacity-70")}>
+              {project && (
+                <>
+                  <span className="size-1.5 rounded-full" style={{ background: project.color }} />
+                  <span className="min-w-0 flex-1 truncate">{project.name}</span>
+                </>
+              )}
+              <span className="ml-auto">
+                <MemberAvatar id={task.assigneeId} />
+              </span>
+            </div>
           )}
         </button>
       </div>

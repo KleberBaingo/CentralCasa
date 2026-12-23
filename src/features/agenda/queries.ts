@@ -1,7 +1,8 @@
 import { addDays, addMonths, addYears, differenceInCalendarDays, format, parseISO } from "date-fns";
-import { and, asc, eq, gte, isNotNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNotNull, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { events, tasks } from "@/db/schema";
+import { campaigns, contentItems, events, tasks } from "@/db/schema";
+import { brl } from "@/features/content/types";
 import { APP_TIMEZONE } from "@/lib/dates";
 import { utcToZoned, zonedToUtc } from "@/lib/tz";
 import { addDaysISO } from "@/lib/week";
@@ -100,7 +101,7 @@ export async function getAgenda(userId: string, from: string, to: string) {
   const fromUtc = zonedToUtc(from, "00:00", APP_TIMEZONE);
   const toUtc = zonedToUtc(addDaysISO(to, 1), "00:00", APP_TIMEZONE);
 
-  const [eventRows, taskRows, posts] = await Promise.all([
+  const [eventRows, taskRows, posts, dueRows, payRows] = await Promise.all([
     db
       .select()
       .from(events)
@@ -121,19 +122,49 @@ export async function getAgenda(userId: string, from: string, to: string) {
       .where(and(eq(tasks.userId, userId), gte(tasks.date, from), lte(tasks.date, to)))
       .orderBy(asc(tasks.date), asc(tasks.position)),
     getScheduledContent(userId, from, to),
+    db
+      .select({ id: contentItems.id, title: contentItems.title, date: contentItems.dueDate })
+      .from(contentItems)
+      .where(and(eq(contentItems.userId, userId), gte(contentItems.dueDate, from), lte(contentItems.dueDate, to), ne(contentItems.stage, "published"))),
+    db
+      .select({ id: campaigns.id, name: campaigns.name, brand: campaigns.brand, fee: campaigns.feeCents, date: campaigns.paymentDue })
+      .from(campaigns)
+      .where(and(eq(campaigns.userId, userId), gte(campaigns.paymentDue, from), lte(campaigns.paymentDue, to), isNull(campaigns.paidAt))),
   ]);
 
   const occurrences = eventRows
     .flatMap((row) => occurrencesOf(toSeries(row), from, to))
     .sort((a, b) => (a.date === b.date ? a.startMin - b.startMin : a.date < b.date ? -1 : 1));
 
-  const deadlines: Deadline[] = taskRows.map((t) => ({
-    id: t.id,
-    title: t.title,
-    date: t.date!,
-    period: t.period,
-    done: t.status === "done",
-  }));
+  const deadlines: Deadline[] = [
+    ...taskRows.map((t) => ({
+      id: t.id,
+      kind: "task" as const,
+      title: t.title,
+      date: t.date!,
+      period: t.period,
+      done: t.status === "done",
+      href: `/tarefas?semana=${t.date}`,
+    })),
+    ...dueRows.map((c) => ({
+      id: c.id,
+      kind: "content" as const,
+      title: c.title,
+      date: c.date!,
+      period: "any" as const,
+      done: false,
+      href: "/conteudo?view=resumo",
+    })),
+    ...payRows.map((p) => ({
+      id: p.id,
+      kind: "payment" as const,
+      title: `${p.brand || p.name}${p.fee ? ` · ${brl(p.fee)}` : ""}`,
+      date: p.date!,
+      period: "any" as const,
+      done: false,
+      href: "/conteudo?view=campanhas",
+    })),
+  ];
 
   return { occurrences, deadlines, posts };
 }

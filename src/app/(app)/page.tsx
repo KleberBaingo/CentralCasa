@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { tasks } from "@/db/schema";
 import { scheduleLabel } from "@/features/content/format";
 import { getContent } from "@/features/content/queries";
+import { brl } from "@/features/content/types";
 import { MiniCalendar } from "@/features/agenda/mini-calendar";
 import { getAgenda } from "@/features/agenda/queries";
 import { HabitsHomeCard } from "@/features/habits/home-card";
@@ -99,6 +100,15 @@ export default async function HomePage() {
           <Stat value={content.items.filter((i) => i.stage === "idea").length} label="Ideias" light />
           <Stat value={content.items.filter((i) => ["creating", "review", "changes"].includes(i.stage)).length} label="Em produção" light />
           <Stat value={content.items.filter((i) => i.stage === "approved").length} label="Aprovados" light />
+          {content.campaigns.some((c) => c.feeCents && !c.paid) && (
+            <p className="w-full text-sm">
+              <span className="label !text-paper/60">A receber de publis</span>
+              <br />
+              <span className="font-serif text-2xl">
+                {brl(content.campaigns.filter((c) => c.feeCents && !c.paid).reduce((s, c) => s + (c.feeCents ?? 0), 0))}
+              </span>
+            </p>
+          )}
           {nextPost && (
             <p className="w-full border-t border-paper/20 pt-3 text-sm">
               <span className="label !text-paper/60">Próximo post</span>

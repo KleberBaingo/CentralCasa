@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import clsx from "clsx";
 import { Trash2, X } from "lucide-react";
+import { MemberPicker } from "@/components/members";
 import { RECURRENCES, type Recurrence } from "@/lib/week";
 import {
   addChecklistItem,
@@ -59,6 +60,7 @@ function TaskForm({
   const [period, setPeriod] = useState<Period>(editing?.period ?? (state.mode === "create" ? state.period : "any"));
   const [projectId, setProjectId] = useState(editing?.projectId ?? "");
   const [recurrence, setRecurrence] = useState<Recurrence | "">(editing?.recurrence ?? "");
+  const [assigneeId, setAssigneeId] = useState(editing?.assigneeId ?? "");
   const [projectList, setProjectList] = useState(projects);
   const [newProject, setNewProject] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +85,7 @@ function TaskForm({
       period,
       projectId: projectId || null,
       recurrence: recurrence || null,
+      assigneeId: assigneeId || null,
     };
     start(async () => {
       try {
@@ -219,6 +222,8 @@ function TaskForm({
         {recurrence && !date && (
           <p className="-mt-2 mb-3 text-xs text-terracotta-deep">Escolha um dia para a repetição funcionar.</p>
         )}
+
+        <MemberPicker value={assigneeId} onChange={setAssigneeId} />
 
         <Field label="Notas">
           <textarea

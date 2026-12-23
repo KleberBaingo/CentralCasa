@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { NAV_ITEMS } from "./nav";
 import { authClient } from "@/lib/auth-client";
 
@@ -56,6 +56,14 @@ export function Sidebar({ userName, badges }: { userName: string; badges?: Recor
 
       <div className="mt-auto flex items-center justify-between border-t border-line px-2 pt-4 text-sm">
         <span className="truncate text-ink-soft">{userName}</span>
+        <Link
+          href="/ajustes"
+          className={clsx("ml-auto rounded-lg p-1.5 hover:bg-card-strong", pathname.startsWith("/ajustes") && "bg-paper")}
+          title="Ajustes"
+          aria-label="Ajustes"
+        >
+          <Settings className="size-4" />
+        </Link>
         <button onClick={logout} className="rounded-lg p-1.5 hover:bg-card-strong" title="Sair">
           <LogOut className="size-4" />
         </button>

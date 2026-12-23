@@ -13,9 +13,10 @@ export default async function ConteudoPage({ searchParams }: { searchParams: Pro
   const user = await requireUser();
   const params = await searchParams;
   const today = todayISO();
-  const { items, projects } = await getContent(user.id);
+  const { items, projects, campaigns } = await getContent(user.id);
   const nav = monthNav("/conteudo", params.mes, today, "calendario");
-  const view = params.view === "calendario" ? "calendario" : params.view === "resumo" ? "resumo" : "etapas";
+  const view =
+    params.view === "calendario" || params.view === "resumo" || params.view === "campanhas" ? params.view : "etapas";
 
   return (
     <>
@@ -26,6 +27,7 @@ export default async function ConteudoPage({ searchParams }: { searchParams: Pro
         today={today}
         items={items}
         projects={projects}
+        campaigns={campaigns}
         openNew={params.nova === "1"}
         month={{ key: nav.key, month: nav.month, label: nav.label, days: nav.days, prevHref: nav.prevHref, nextHref: nav.nextHref }}
       />

@@ -30,6 +30,7 @@ async function withChecklistCounts(rows: TaskRow[]): Promise<TaskDTO[]> {
     period: r.period,
     position: r.position,
     projectId: r.projectId,
+    assigneeId: r.assigneeId,
     recurrence: isRecurrence(r.recurrence) ? r.recurrence : null,
     checklistDone: byTask.get(r.id)?.done ?? 0,
     checklistTotal: byTask.get(r.id)?.total ?? 0,

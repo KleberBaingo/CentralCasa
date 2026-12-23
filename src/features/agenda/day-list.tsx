@@ -5,9 +5,7 @@ import clsx from "clsx";
 import { CheckCircle2, Circle, MapPin, Repeat } from "lucide-react";
 import { PlatformChip } from "@/features/content/content-card";
 import type { ContentDTO } from "@/features/content/types";
-import { POST_COLOR, type Deadline, type EventOccurrence, type EventSeries } from "./types";
-
-const PERIOD_LABEL = { any: "qualquer hora", morning: "manhã", afternoon: "tarde", night: "noite" } as const;
+import { POST_COLOR, deadlineIcon, deadlineTag, type Deadline, type EventOccurrence, type EventSeries } from "./types";
 
 /** Lista de um dia (usada no celular e no painel do dia). */
 export function DayList({
@@ -72,7 +70,7 @@ export function DayList({
       {deadlines.map((d) => (
         <li key={d.id}>
           <Link
-            href={`/tarefas?semana=${d.date}`}
+            href={d.href}
             className="flex items-center gap-3 rounded-xl border border-dashed border-terracotta/40 px-3 py-2.5 text-[13px] hover:bg-card"
           >
             {d.done ? (
@@ -81,7 +79,7 @@ export function DayList({
               <Circle className="size-4 shrink-0 text-terracotta" />
             )}
             <span className={clsx("min-w-0 flex-1 truncate", d.done && "text-ink-soft line-through")}>{d.title}</span>
-            <span className="font-mono text-[10px] uppercase text-terracotta-deep">{PERIOD_LABEL[d.period]}</span>
+            <span className="font-mono text-[10px] uppercase text-terracotta-deep">{deadlineTag(d)}</span>
           </Link>
         </li>
       ))}

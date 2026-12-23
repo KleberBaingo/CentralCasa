@@ -13,6 +13,7 @@ export type TaskDTO = {
   period: Period;
   position: number;
   projectId: string | null;
+  assigneeId: string | null;
   recurrence: Recurrence | null;
   checklistDone: number;
   checklistTotal: number;

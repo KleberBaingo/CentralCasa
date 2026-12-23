@@ -96,11 +96,30 @@ src/
 **Mudou o `schema.ts`?** Rode `npm run db:push` (local) e o mesmo comando com a URL do Neon.
 Quando o app estiver em uso de verdade, passaremos a usar migrações (`db:generate` + `db:migrate`).
 
-## 6. Roadmap
+## 6. Casa compartilhada
+
+Em **Ajustes** (engrenagem), quem criou a casa gera um **link de convite** (vale 7 dias, uso único).
+A pessoa convidada cria a conta pelo link e passa a ver e editar **tudo** — tarefas, agenda, hábitos,
+conteúdo e campanhas. O cadastro pela tela de login continua fechado (`ALLOW_SIGNUP=false`).
+
+Tecnicamente: os dados ficam gravados com o id do dono da casa; `requireUser()` (src/lib/session.ts)
+devolve esse id em `id` e quem está usando em `actorId`.
+
+## 7. Testes automáticos
+
+```bash
+npm run build
+npm run test:e2e      # sobe o app, cria usuários de teste (@e2e.test) e testa no computador e no celular
+```
+
+Cobrem: navegação a partir do Início, cadastro só por convite, casa compartilhada e campanhas de publi.
+
+## 8. Roadmap
 
 - [x] **Fase 1 — Fundação:** login, banco, layout, tema, PWA, Início com resumo
 - [x] **Fase 2 — Tarefas:** semana por dia/período, arrastar e soltar, checklist, projetos, repetição
 - [x] **Fase 3 — Agenda:** mês e semana com horários, compromissos repetidos, prazos das tarefas, mini calendário no Início
 - [x] **Fase 4 — Hábitos:** check diário, contagem, sequência e recorde, visão do mês
 - [x] **Fase 5 — Conteúdo:** kanban por etapa, plataformas, calendário editorial, resumo, posts na Agenda
+- [x] **Fase 5.1 — Criadora:** casa compartilhada por convite, "quem faz", Kwai e formatos, prazo e checklist de itens por post, campanhas/publis com entregáveis, aprovação da marca e cachê, prazos e pagamentos na Agenda, exportar dados
 - [ ] **Fase 6 — Extras:** notificações, Google Calendar, Financeiro, Segundo cérebro

@@ -5,6 +5,7 @@ import { and, asc, eq, isNull, lt, ne, sql } from "drizzle-orm";
 import { todayISO } from "@/lib/dates";
 import { db } from "@/db";
 import { projects, taskChecklistItems, tasks } from "@/db/schema";
+import { validMember } from "@/features/household/validate";
 import { requireUser } from "@/lib/session";
 import { isISODate, isRecurrence, nextOccurrence, type Recurrence } from "@/lib/week";
 import { PERIODS, PROJECT_COLORS, type ChecklistItemDTO, type Period, type TaskStatus } from "./types";
@@ -49,6 +50,7 @@ export type TaskInput = {
   date?: string | null;
   period?: Period;
   projectId?: string | null;
+  assigneeId?: string | null;
   recurrence?: Recurrence | null;
 };
 
@@ -69,6 +71,7 @@ export async function createTask(input: TaskInput) {
       date,
       period,
       projectId: await validProject(user.id, input.projectId),
+      assigneeId: await validMember(user.id, input.assigneeId),
       recurrence: isRecurrence(input.recurrence) ? input.recurrence : null,
       position: await nextPosition(user.id, date, period),
     })
@@ -91,6 +94,7 @@ export async function updateTask(id: string, patch: Partial<TaskInput>) {
   if (patch.date !== undefined) values.date = isISODate(patch.date) ? patch.date : null;
   if (patch.period !== undefined && isPeriod(patch.period)) values.period = patch.period;
   if (patch.projectId !== undefined) values.projectId = await validProject(user.id, patch.projectId);
+  if (patch.assigneeId !== undefined) values.assigneeId = await validMember(user.id, patch.assigneeId);
   if (patch.recurrence !== undefined) values.recurrence = isRecurrence(patch.recurrence) ? patch.recurrence : null;
 
   // Mudou de dia/período? vai para o fim da nova caixinha.
@@ -141,6 +145,7 @@ async function applyStatus(userId: string, id: string, status: TaskStatus) {
           date,
           period: t.period,
           projectId: t.projectId,
+          assigneeId: t.assigneeId,
           recurrence: t.recurrence,
           position: await nextPosition(userId, date, t.period),
         })

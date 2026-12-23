@@ -8,6 +8,9 @@
 - A Vercel cria um **link de prévia** para cada PR. Passe esse link para o Kleber testar (inclusive no celular).
 - Só o Kleber faz o merge. Depois do merge, a `main` vai para produção sozinha (centralcasa-six.vercel.app).
 - Antes de abrir o PR: `npx tsc --noEmit`, `npm run build` e `npm run test:e2e` precisam passar.
+- **Guia de uso:** toda mudança ou novidade que a pessoa usuária percebe atualiza `docs/GUIA.md`
+  (a seção da tela correspondente + uma linha em "Novidades" com a data). Texto simples, curto, em passos.
+  O guia aparece no app em /ajuda. PR sem atualização do guia está incompleto.
 - Mudou o banco (`src/db/schema.ts`)? Gere a migração com `npm run db:generate` e inclua os arquivos de `drizzle/` no PR.
 
 ## Contexto

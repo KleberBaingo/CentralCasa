@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
-import { LogOut, Settings } from "lucide-react";
+import { CircleHelp, LogOut, Settings } from "lucide-react";
 import { NAV_ITEMS } from "./nav";
 import { authClient } from "@/lib/auth-client";
 
@@ -57,8 +57,16 @@ export function Sidebar({ userName, badges }: { userName: string; badges?: Recor
       <div className="mt-auto flex items-center justify-between border-t border-line px-2 pt-4 text-sm">
         <span className="truncate text-ink-soft">{userName}</span>
         <Link
+          href="/ajuda"
+          className={clsx("ml-auto rounded-lg p-1.5 hover:bg-card-strong", pathname.startsWith("/ajuda") && "bg-paper")}
+          title="Ajuda"
+          aria-label="Ajuda"
+        >
+          <CircleHelp className="size-4" />
+        </Link>
+        <Link
           href="/ajustes"
-          className={clsx("ml-auto rounded-lg p-1.5 hover:bg-card-strong", pathname.startsWith("/ajustes") && "bg-paper")}
+          className={clsx("rounded-lg p-1.5 hover:bg-card-strong", pathname.startsWith("/ajustes") && "bg-paper")}
           title="Ajustes"
           aria-label="Ajustes"
         >

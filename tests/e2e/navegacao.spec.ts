@@ -18,3 +18,12 @@ test("navega do Início para todas as telas e volta", async ({ page, isMobile })
     await expect(page).toHaveURL("/");
   }
 });
+
+test("guia de uso abre na tela Ajuda", async ({ page }) => {
+  await login(page, OWNER.email, OWNER.password);
+  await page.goto("/ajustes");
+  await page.getByRole("link", { name: /Como usar a Central/ }).click();
+  await expect(page).toHaveURL(/\/ajuda/);
+  await expect(page.getByRole("heading", { name: "Novidades" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Campanhas e publis" })).toBeVisible();
+});

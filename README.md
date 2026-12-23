@@ -119,6 +119,9 @@ Cobrem: navegação a partir do Início, cadastro só por convite, casa comparti
 Toda mudança chega como **Pull Request** no GitHub. A Vercel gera um link de **prévia** do PR para testar.
 Depois de aprovar, faça o **merge** na `main` — aí a versão vai para produção automaticamente.
 
+O **guia de uso** fica em [`docs/GUIA.md`](docs/GUIA.md) e aparece no app em **Ajuda** (ícone ? na barra lateral
+ou em Ajustes). Toda novidade atualiza o guia.
+
 ## 9. Roadmap
 
 - [x] **Fase 1 — Fundação:** login, banco, layout, tema, PWA, Início com resumo

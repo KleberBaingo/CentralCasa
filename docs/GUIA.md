@@ -5,6 +5,10 @@ Este guia é atualizado a cada novidade. As mais recentes ficam logo abaixo.
 
 ## Novidades
 
+**23/12/2026 — Senha**
+- **Esqueci minha senha** na tela de login: o app manda um link para o seu e-mail (vale 1 hora).
+- **Trocar senha** em Ajustes.
+
 **23/12/2026**
 - Casa compartilhada: os dois usam o app com login próprio e veem tudo.
 - "Quem faz" em tarefas e posts.
@@ -100,12 +104,21 @@ Use *Projeto próprio* para agrupar uma série sua, sem marca nem cachê.
 Toque na **engrenagem**. Lá você:
 - vê quem usa a casa e gera ou cancela convites;
 - tira o acesso de alguém (só quem criou a casa);
+- troca a sua senha (**Sua senha**);
 - baixa uma cópia de todos os dados (**Exportar dados**);
 - sai da conta.
 
 ## Perguntas rápidas
 
-**Esqueci a senha.** Ainda não dá para recuperar pelo app. Fale com o Kleber.
+**Esqueci a senha.**
+1. Na tela de login, toque em **Esqueci minha senha**.
+2. Digite o e-mail da sua conta e toque em **Enviar link**.
+3. Abra o e-mail "Redefinir sua senha da Central" (olhe também o spam) e toque em **Criar senha nova**.
+4. Digite a senha nova duas vezes e salve. O link vale por 1 hora e funciona uma vez só.
+
+Por segurança, depois de trocar a senha você sai da conta nos outros aparelhos e precisa entrar de novo.
+
+**Quero trocar a senha.** Em **Ajustes → Sua senha**, digite a atual e a nova.
 
 **Apareceu "Muitas tentativas".** É uma proteção do login. Espere alguns segundos e tente de novo.
 

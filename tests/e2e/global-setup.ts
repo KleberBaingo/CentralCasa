@@ -1,4 +1,6 @@
 import "dotenv/config";
+import { rm } from "node:fs/promises";
+import path from "node:path";
 import postgres from "postgres";
 import { hashPassword } from "better-auth/crypto";
 
@@ -6,7 +8,10 @@ import { hashPassword } from "better-auth/crypto";
 export const OWNER = { name: "Dono Teste", email: "dono@e2e.test", password: "senha12345" };
 export const MEMBER = { name: "Esposa Teste", email: "esposa@e2e.test", password: "senha12345" };
 
+export const OUTBOX = path.resolve("test-results-outbox.jsonl");
+
 export default async function globalSetup() {
+  await rm(OUTBOX, { force: true });
   const sql = postgres(process.env.DATABASE_URL!, { prepare: false, max: 1 });
   try {
     await sql`delete from "user" where email like '%@e2e.test'`;

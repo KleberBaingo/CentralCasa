@@ -62,6 +62,7 @@ Depois, mude `ALLOW_SIGNUP=false` no `.env` para fechar o cadastro.
    | `BETTER_AUTH_URL` | `https://SEU-PROJETO.vercel.app` |
    | `ALLOW_SIGNUP` | `true` (só até criar sua conta) |
    | `APP_TIMEZONE` | `America/Sao_Paulo` |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | e-mail para "Esqueci minha senha" (veja `.env.example`) |
 
 5. Clique em **Deploy**. Crie sua conta no endereço publicado, depois troque
    `ALLOW_SIGNUP` para `false` e faça *Redeploy*.

@@ -114,7 +114,12 @@ npm run test:e2e      # sobe o app, cria usuários de teste (@e2e.test) e testa 
 
 Cobrem: navegação a partir do Início, cadastro só por convite, casa compartilhada e campanhas de publi.
 
-## 8. Roadmap
+## 8. Como as mudanças entram no ar
+
+Toda mudança chega como **Pull Request** no GitHub. A Vercel gera um link de **prévia** do PR para testar.
+Depois de aprovar, faça o **merge** na `main` — aí a versão vai para produção automaticamente.
+
+## 9. Roadmap
 
 - [x] **Fase 1 — Fundação:** login, banco, layout, tema, PWA, Início com resumo
 - [x] **Fase 2 — Tarefas:** semana por dia/período, arrastar e soltar, checklist, projetos, repetição

@@ -42,3 +42,22 @@ body {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
 }
+
+/* Guia de uso (tela Ajuda) */
+.guia h2 {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  margin: 2rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line);
+}
+.guia h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.guia p { margin: 0.6rem 0; line-height: 1.6; }
+.guia ul, .guia ol { margin: 0.5rem 0 0.75rem; padding-left: 1.35rem; line-height: 1.6; }
+.guia ul { list-style: disc; }
+.guia ol { list-style: decimal; }
+.guia li { margin: 0.2rem 0; }
+.guia strong { color: var(--color-ink); }
+.guia em { color: var(--color-ink-soft); }
+.guia li::marker { color: var(--color-terracotta); }

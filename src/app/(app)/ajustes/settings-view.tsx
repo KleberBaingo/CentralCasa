@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, LogOut, MessageCircle, UserPlus, X } from "lucide-react";
+import Link from "next/link";
+import { Check, CircleHelp, Copy, Download, LogOut, MessageCircle, UserPlus, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { createInvite, removeMember, revokeInvite } from "@/features/household/actions";
 import type { Member } from "@/features/household/queries";
@@ -108,6 +109,9 @@ export function SettingsView({
           <Download className="size-4" /> Exportar dados (JSON)
         </a>
         <div className="mt-6 border-t border-line pt-4">
+          <Link href="/ajuda" className="mb-4 flex items-center gap-2 text-sm font-semibold text-terracotta-deep hover:underline">
+            <CircleHelp className="size-4" /> Como usar a Central (guia)
+          </Link>
           <button
             onClick={async () => {
               await authClient.signOut();

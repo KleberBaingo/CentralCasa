@@ -102,6 +102,8 @@ export function SettingsView({
         )}
       </section>
 
+      <ChangePassword />
+
       <section className="card h-fit p-5">
         <h2 className="mb-1 font-serif text-2xl">Seus dados</h2>
         <p className="mb-4 text-sm text-ink-soft">Baixe uma cópia de tudo (tarefas, agenda, hábitos, conteúdo e campanhas) em um arquivo.</p>
@@ -125,5 +127,60 @@ export function SettingsView({
         </div>
       </section>
     </div>
+  );
+}
+
+function ChangePassword() {
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMsg(null);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+    const newPassword = String(form.get("new"));
+    if (newPassword !== String(form.get("confirm"))) return setMsg({ ok: false, text: "As duas senhas novas não são iguais." });
+    setLoading(true);
+    const { error } = await authClient.changePassword({
+      currentPassword: String(form.get("current")),
+      newPassword,
+      revokeOtherSessions: true,
+    });
+    setLoading(false);
+    if (error) {
+      return setMsg({
+        ok: false,
+        text: error.status === 400 || error.status === 401 ? "Senha atual incorreta." : (error.message ?? "Não foi possível trocar a senha."),
+      });
+    }
+    formEl.reset();
+    setMsg({ ok: true, text: "Senha trocada! Saímos da sua conta nos outros aparelhos." });
+  }
+
+  const input = "mt-1 w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-terracotta";
+  return (
+    <section className="card h-fit p-5">
+      <h2 className="mb-1 font-serif text-2xl">Sua senha</h2>
+      <p className="mb-4 text-sm text-ink-soft">Troque quando quiser. Esqueceu? Saia da conta e use “Esqueci minha senha”.</p>
+      <form onSubmit={onSubmit} className="space-y-3">
+        <label className="block">
+          <span className="label">Senha atual</span>
+          <input name="current" type="password" required autoComplete="current-password" className={input} />
+        </label>
+        <label className="block">
+          <span className="label">Senha nova (mínimo 8)</span>
+          <input name="new" type="password" required minLength={8} autoComplete="new-password" className={input} />
+        </label>
+        <label className="block">
+          <span className="label">Repita a senha nova</span>
+          <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={input} />
+        </label>
+        {msg && <p className={msg.ok ? "text-sm text-forest" : "text-sm text-danger"}>{msg.text}</p>}
+        <button disabled={loading} className="rounded-full bg-forest px-4 py-2 text-sm font-semibold text-paper disabled:opacity-60">
+          {loading ? "Salvando…" : "Trocar senha"}
+        </button>
+      </form>
+    </section>
   );
 }

@@ -1,4 +1,7 @@
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+
+export const OUTBOX = path.resolve("test-results-outbox.jsonl");
 
 /**
  * Testes ponta a ponta: `npm run test:e2e`
@@ -18,5 +21,12 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "npm run start", url: "http://localhost:3000/login", reuseExistingServer: true, timeout: 120_000 },
+    : {
+        command: "npm run start",
+        url: "http://localhost:3000/login",
+        reuseExistingServer: true,
+        timeout: 120_000,
+        // E-mails (ex.: redefinir senha) vão para um arquivo em vez de serem enviados.
+        env: { MAIL_OUTBOX_FILE: OUTBOX },
+      },
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -61,6 +62,12 @@ export default function LoginPage() {
         >
           {loading ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}
         </button>
+
+        {mode === "login" && (
+          <Link href="/esqueci-senha" className="block text-center text-sm font-semibold text-terracotta-deep underline-offset-2 hover:underline">
+            Esqueci minha senha
+          </Link>
+        )}
 
         <button
           type="button"

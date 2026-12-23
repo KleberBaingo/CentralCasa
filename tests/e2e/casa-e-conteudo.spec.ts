@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { MEMBER, OWNER } from "./global-setup";
+import { readFile } from "node:fs/promises";
+import { MEMBER, OUTBOX, OWNER } from "./global-setup";
 import { login } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
@@ -98,4 +99,33 @@ test("campanha de publi com entregáveis, aprovação, checklist e pagamento", a
   await page.locator("button.card", { hasText: "Natura" }).click();
   await page.getByRole("button", { name: "Marcar como pago" }).click();
   await expect(page.getByText("✓ Pagamento recebido")).toBeVisible();
+});
+
+test("esqueci minha senha: recebe o link e cria senha nova", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Esqueci minha senha" }).click();
+  await page.fill("input[name=email]", MEMBER.email);
+  await page.getByRole("button", { name: "Enviar link" }).click();
+  await expect(page.getByText(/enviamos um link/)).toBeVisible();
+
+  // E-mail "enviado" (nos testes vai para um arquivo).
+  const mails = (await readFile(OUTBOX, "utf8")).trim().split("\n").map((l) => JSON.parse(l));
+  const mail = mails.reverse().find((m) => m.to === MEMBER.email);
+  expect(mail.subject).toContain("Redefinir");
+  const link = mail.text.match(/https?:\/\/\S+/)[0] as string;
+
+  await page.goto(new URL(link).pathname + new URL(link).search);
+  await page.fill("input[name=password]", "novaSenha123");
+  await page.fill("input[name=confirm]", "novaSenha123");
+  await page.getByRole("button", { name: "Salvar senha nova" }).click();
+  await expect(page.getByText(/Sua senha foi trocada/)).toBeVisible();
+
+  // O mesmo link não funciona de novo.
+  await page.goto(new URL(link).pathname + new URL(link).search);
+  await page.fill("input[name=password]", "outraSenha123");
+  await page.fill("input[name=confirm]", "outraSenha123");
+  await page.getByRole("button", { name: "Salvar senha nova" }).click();
+  await expect(page.getByText(/expirou ou já foi usado/)).toBeVisible();
+
+  await login(page, MEMBER.email, "novaSenha123");
 });
